@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fake API and Google Map</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 30px;
+      color: #333;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: auto;
+      background: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+      color: #1f3c88;
+    }
+
+    p {
+      text-align: center;
+      margin-bottom: 25px;
+      color: #555;
+    }
+
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1100px;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #1f3c88;
+      color: white;
+    }
+
+    tr:nth-child(even) {
+      background: #f9f9f9;
+    }
+
+    a {
+      color: #0b63ce;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .loading {
+      text-align: center;
+      font-size: 18px;
+      color: #666;
+      padding: 20px;
+    }
+
+    .error {
+      text-align: center;
+      color: red;
+      font-weight: bold;
+      padding: 20px;
+    }
+
+    .my-row {
+      background-color: #eef4ff !important;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Fake API and Google Map</h1>
+
+    <div id="loading" class="loading">Loading user data...</div>
+    <div id="error" class="error"></div>
+
+    <div class="table-container">
+      <table id="usersTable" style="display: none;">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>First Name</th>
+            <th>Last Name</th>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Zipcode / Address</th>
+            <th>Latitude</th>
+            <th>Longitude</th>
+            <th>Google Map</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const apiUrl = "https://jsonplaceholder.typicode.com/users";
+    const table = document.getElementById("usersTable");
+    const tbody = table.querySelector("tbody");
+    const loading = document.getElementById("loading");
+    const errorDiv = document.getElementById("error");
+
+    // Your personal information
+    const myInfo = {
+      id: 11,
+      firstName: "Anthony James",
+      lastName: "Nabasca",
+      username: "anthonynjames",
+      email: "anthonyjames.nabasca@nmsc.edu.ph",
+      address: "7016 - Tiguma, Pagadian City, Zamboanga del Sur",
+      lat: "7.8523",
+      lng: "123.4653"
+    };
+
+    fetch(apiUrl)
+      .then(response => {
+        if (!response.ok) {
+          throw new Error("Failed to fetch data.");
+        }
+        return response.json();
+      })
+      .then(users => {
+        loading.style.display = "none";
+        table.style.display = "table";
+
+        // Display API users first
+        users.forEach(user => {
+          const nameParts = user.name.split(" ");
+          const firstName = nameParts[0] || "";
+          const lastName = nameParts.slice(1).join(" ") || "";
+          const fullAddress = `${user.address.zipcode} - ${user.address.street}, ${user.address.suite}, ${user.address.city}`;
+          const lat = user.address.geo.lat;
+          const lng = user.address.geo.lng;
+          const mapLink = `https://www.google.com/maps/@${lat},${lng},15z`;
+
+          const row = `
+            <tr>
+              <td>${user.id}</td>
+              <td>${firstName}</td>
+              <td>${lastName}</td>
+              <td>${user.username}</td>
+              <td>${user.email}</td>
+              <td>${fullAddress}</td>
+              <td>${lat}</td>
+              <td>${lng}</td>
+              <td><a href="${mapLink}" target="_blank">Open Map</a></td>
+            </tr>
+          `;
+          tbody.innerHTML += row;
+        });
+
+        // Append your personal information at the end of the table
+        const myMapLink = `https://www.google.com/maps/@${myInfo.lat},${myInfo.lng},15z`;
+
+        const myRow = `
+          <tr class="my-row">
+            <td>${myInfo.id}</td>
+            <td>${myInfo.firstName}</td>
+            <td>${myInfo.lastName}</td>
+            <td>${myInfo.username}</td>
+            <td>${myInfo.email}</td>
+            <td>${myInfo.address}</td>
+            <td>${myInfo.lat}</td>
+            <td>${myInfo.lng}</td>
+            <td><a href="${myMapLink}" target="_blank">Open Map</a></td>
+          </tr>
+        `;
+        tbody.innerHTML += myRow;
+      })
+      .catch(error => {
+        loading.style.display = "none";
+        errorDiv.textContent = "Error: " + error.message;
+      });
+  </script>
+</body>
+</html>
